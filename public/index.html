@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PAC-HUNTER</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- TOP-LEFT CORNER CONTROLS (LOBBY & IN-GAME) -->
+    <div id="corner-controls" class="corner-controls hidden">
+      <button id="btn-corner-home" class="corner-btn" title="Leave Group" aria-label="Home">
+        <svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true">
+          <rect x="7" y="1" width="2" height="2" fill="#3B5BDB"/>
+          <rect x="5" y="3" width="6" height="2" fill="#3B5BDB"/>
+          <rect x="3" y="5" width="10" height="2" fill="#3B5BDB"/>
+          <rect x="1" y="7" width="14" height="2" fill="#3B5BDB"/>
+          <rect x="3" y="9" width="10" height="6" fill="#3B5BDB"/>
+          <rect x="6" y="11" width="4" height="4" fill="#0A0D14"/>
+        </svg>
+      </button>
+      <button id="btn-corner-options" class="corner-btn" title="Options" aria-label="Options">
+        <svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true">
+          <rect x="2" y="3" width="12" height="2" fill="#3B5BDB"/>
+          <rect x="2" y="7" width="12" height="2" fill="#3B5BDB"/>
+          <rect x="2" y="11" width="12" height="2" fill="#3B5BDB"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- SCREEN 1: MAIN MENU -->
+    <section id="screen-menu" class="screen active">
+      <div class="outer-frame menu-frame">
+        <header class="menu-header">
+          <svg class="pixel-sprite" viewBox="0 0 14 14" width="44" height="44" aria-hidden="true">
+            <rect x="4" y="1" width="6" height="1" fill="#EF4444"/>
+            <rect x="2" y="2" width="10" height="2" fill="#EF4444"/>
+            <rect x="1" y="4" width="12" height="8" fill="#EF4444"/>
+            <rect x="1" y="12" width="2" height="2" fill="#EF4444"/>
+            <rect x="4" y="12" width="2" height="1" fill="#EF4444"/>
+            <rect x="8" y="12" width="2" height="1" fill="#EF4444"/>
+            <rect x="11" y="12" width="2" height="2" fill="#EF4444"/>
+            <rect x="3" y="4" width="3" height="3" fill="#FFFFFF"/>
+            <rect x="8" y="4" width="3" height="3" fill="#FFFFFF"/>
+            <rect x="4" y="5" width="2" height="2" fill="#1E3A8A"/>
+            <rect x="9" y="5" width="2" height="2" fill="#1E3A8A"/>
+          </svg>
+          <span class="title-dot"></span>
+          <h1 class="game-title">PAC-HUNTER</h1>
+          <span class="title-dot"></span>
+          <svg class="pixel-sprite" viewBox="0 0 14 14" width="44" height="44" aria-hidden="true">
+            <rect x="4" y="1" width="6" height="1" fill="#FACC15"/>
+            <rect x="2" y="2" width="10" height="2" fill="#FACC15"/>
+            <rect x="1" y="4" width="7" height="1" fill="#FACC15"/>
+            <rect x="1" y="5" width="5" height="4" fill="#FACC15"/>
+            <rect x="1" y="9" width="7" height="1" fill="#FACC15"/>
+            <rect x="2" y="10" width="10" height="2" fill="#FACC15"/>
+            <rect x="4" y="12" width="6" height="1" fill="#FACC15"/>
+          </svg>
+        </header>
+
+        <div class="menu-box double-box">
+          <button id="btn-create" class="px-btn px-btn-primary">CREATE GAME</button>
+          <button id="btn-join-toggle" class="px-btn">JOIN GAME</button>
+          <div id="join-form" class="join-form hidden">
+            <input id="input-room-code" class="px-input" type="text" maxlength="4" placeholder="CODE" autocomplete="off" />
+            <button id="btn-join-enter" class="px-btn px-btn-primary">ENTER</button>
+          </div>
+          <button id="btn-how-to-play" class="px-btn">HOW TO PLAY</button>
+        </div>
+
+        <p id="menu-error" class="error-text hidden"></p>
+
+        <footer class="menu-footer">
+          <span>WASD / ARROWS + TOUCH</span>
+        </footer>
+      </div>
+
+      <!-- HOW TO PLAY MODAL -->
+      <div id="modal-howto" class="modal hidden" role="dialog" aria-modal="true">
+        <div class="modal-box double-box">
+          <h2 class="modal-title">HOW TO PLAY</h2>
+          <div class="modal-body">
+            <div class="howto-section">
+              <p><span class="c-yellow">MATCHUP:</span> Up to <span class="c-yellow">3 RUNNERS</span> vs <span class="c-red">2 HUNTERS</span> in a pitch-black <span class="c-cyan">45x45</span> maze (starts with at least <span class="c-yellow">1 Runner</span> + <span class="c-red">1 Hunter</span>). Each player sees only a <span class="c-cyan">4.5-tile</span> spotlight around themselves.</p>
+              <p><span class="c-cyan">CONTROLS:</span> Hold <span class="c-cyan">JOYSTICK</span> or <span class="c-cyan">WASD / ARROWS</span> to move (release to stop) and aim.</p>
+            </div>
+
+            <div class="howto-section">
+              <p><span class="c-yellow">RUNNERS (100 HP):</span> Collect all <span class="c-peach">65 hidden pellets</span>, eliminate both Hunters, or survive <span class="c-yellow">04:30</span> to win.</p>
+              <p class="howto-sub"><span class="c-yellow">SHOT:</span> Fires a <span class="c-yellow">10 DMG</span> blast (watch out—<span class="c-red">friendly fire</span> hits fellow Runners!).</p>
+              <p class="howto-sub"><span class="c-yellow">DASH [-10]:</span> Spend <span class="c-peach">10 pellets</span> for a <span class="c-yellow">10s</span> high-speed sprint.</p>
+              <p class="howto-sub"><span class="c-cyan">VIEW [100%]:</span> Charges over <span class="c-cyan">15s</span> of movement to reveal the full map for <span class="c-cyan">5s</span>.</p>
+            </div>
+
+            <div class="howto-section">
+              <p><span class="c-red">HUNTERS (100 HP):</span> Catch or eliminate all active Runners before time runs out or all <span class="c-peach">65</span> pellets are eaten.</p>
+              <p class="howto-sub"><span class="c-red">SHOT:</span> Fires a <span class="c-red">15 DMG</span> plasma bolt (costs <span class="c-yellow">8%</span> charge).</p>
+              <p class="howto-sub"><span class="c-cyan">VIEW [100%]:</span> Reveals the full map for <span class="c-cyan">5s</span> (and grants a <span class="c-yellow">10s</span> reveal boost whenever a Runner is eliminated).</p>
+            </div>
+          </div>
+          <button id="btn-close-howto" class="px-btn px-btn-primary">CLOSE</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: MULTIPLAYER LOBBY -->
+    <section id="screen-lobby" class="screen">
+      <div class="outer-frame lobby-frame">
+        <header class="lobby-header">
+          <h2 class="lobby-title">LOBBY: <span id="lobby-code">----</span></h2>
+          <p class="lobby-subtitle">(JOIN CODE)</p>
+        </header>
+
+        <div class="lobby-grid">
+          <div class="lobby-left double-box">
+            <div class="panel-label">PLAYERS (<span id="lobby-count">0</span>/5)</div>
+
+            <div class="team-group">
+              <div class="team-label">RUNNERS (3)</div>
+              <div class="role-list">
+                <button class="role-slot" data-role="runner1">
+                  <span class="role-left">
+                    <svg class="role-icon" viewBox="0 0 12 12" width="20" height="20">
+                      <rect x="3" y="1" width="6" height="1" fill="#FACC15"/>
+                      <rect x="2" y="2" width="8" height="2" fill="#FACC15"/>
+                      <rect x="1" y="4" width="6" height="4" fill="#FACC15"/>
+                      <rect x="2" y="8" width="8" height="2" fill="#FACC15"/>
+                      <rect x="3" y="10" width="6" height="1" fill="#FACC15"/>
+                    </svg>
+                    <span class="role-name c-yellow">RUNNER 1</span>
+                  </span>
+                  <span class="role-status" id="status-runner1">JOIN</span>
+                </button>
+
+                <button class="role-slot" data-role="runner2">
+                  <span class="role-left">
+                    <svg class="role-icon" viewBox="0 0 12 12" width="20" height="20">
+                      <rect x="3" y="1" width="6" height="1" fill="#F472B6"/>
+                      <rect x="2" y="2" width="8" height="2" fill="#F472B6"/>
+                      <rect x="1" y="4" width="6" height="4" fill="#F472B6"/>
+                      <rect x="2" y="8" width="8" height="2" fill="#F472B6"/>
+                      <rect x="3" y="10" width="6" height="1" fill="#F472B6"/>
+                    </svg>
+                    <span class="role-name c-pink">RUNNER 2</span>
+                  </span>
+                  <span class="role-status" id="status-runner2">JOIN</span>
+                </button>
+
+                <button class="role-slot" data-role="runner3">
+                  <span class="role-left">
+                    <svg class="role-icon" viewBox="0 0 12 12" width="20" height="20">
+                      <rect x="3" y="1" width="6" height="1" fill="#38BDF8"/>
+                      <rect x="2" y="2" width="8" height="2" fill="#38BDF8"/>
+                      <rect x="1" y="4" width="6" height="4" fill="#38BDF8"/>
+                      <rect x="2" y="8" width="8" height="2" fill="#38BDF8"/>
+                      <rect x="3" y="10" width="6" height="1" fill="#38BDF8"/>
+                    </svg>
+                    <span class="role-name c-cyan">RUNNER 3</span>
+                  </span>
+                  <span class="role-status" id="status-runner3">JOIN</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="team-group">
+              <div class="team-label">HUNTERS (2)</div>
+              <div class="hunter-grid">
+                <button class="role-slot" data-role="hunter1">
+                  <span class="role-left">
+                    <svg class="role-icon" viewBox="0 0 12 12" width="18" height="18">
+                      <rect x="3" y="1" width="6" height="1" fill="#FF3B3B"/>
+                      <rect x="2" y="2" width="8" height="8" fill="#FF3B3B"/>
+                      <rect x="2" y="10" width="2" height="1" fill="#FF3B3B"/>
+                      <rect x="5" y="10" width="2" height="1" fill="#FF3B3B"/>
+                      <rect x="8" y="10" width="2" height="1" fill="#FF3B3B"/>
+                      <rect x="3" y="4" width="2" height="2" fill="#FFFFFF"/>
+                      <rect x="7" y="4" width="2" height="2" fill="#FFFFFF"/>
+                    </svg>
+                    <span class="role-name c-red">HUNTER 1</span>
+                  </span>
+                  <span class="role-status" id="status-hunter1">JOIN</span>
+                </button>
+
+                <button class="role-slot" data-role="hunter2">
+                  <span class="role-left">
+                    <svg class="role-icon" viewBox="0 0 12 12" width="18" height="18">
+                      <rect x="3" y="1" width="6" height="1" fill="#FB923C"/>
+                      <rect x="2" y="2" width="8" height="8" fill="#FB923C"/>
+                      <rect x="2" y="10" width="2" height="1" fill="#FB923C"/>
+                      <rect x="5" y="10" width="2" height="1" fill="#FB923C"/>
+                      <rect x="8" y="10" width="2" height="1" fill="#FB923C"/>
+                      <rect x="3" y="4" width="2" height="2" fill="#FFFFFF"/>
+                      <rect x="7" y="4" width="2" height="2" fill="#FFFFFF"/>
+                    </svg>
+                    <span class="role-name c-orange">HUNTER 2</span>
+                  </span>
+                  <span class="role-status" id="status-hunter2">JOIN</span>
+                </button>
+              </div>
+            </div>
+
+            <p class="lobby-hint">CLICK OPEN SLOT TO CLAIM. CLICK YOURS TO READY.</p>
+          </div>
+
+          <div class="lobby-right">
+            <div class="qr-box">
+              <img id="lobby-qr" alt="Scan to join QR code" />
+            </div>
+            <div class="scan-label">SCAN TO JOIN</div>
+            <div id="lobby-lan-url" class="lan-url" title="Click to copy link">http://localhost:3000/join/----</div>
+            <button id="btn-start-game" class="px-btn px-btn-solid-yellow" disabled>START GAME</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: IN-GAME DARK POV -->
+    <section id="screen-game" class="screen">
+      <div class="game-hud">
+        <div id="hud-left" class="hud-col hud-left">PELLETS: 0</div>
+        <div id="hud-center" class="hud-col hud-center">TIME: 04:30</div>
+        <div id="hud-right" class="hud-col hud-right">MAP LEFT: 65 / 65</div>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="game-canvas"></canvas>
+
+        <div id="spectator-banner" class="spectator-banner hidden">YOU WERE EATEN - SPECTATING</div>
+
+        <!-- Bottom-Left Virtual Joystick -->
+        <div id="joystick-zone" class="joystick-zone">
+          <div id="joystick-base" class="joystick-base" aria-label="Movement Joystick">
+            <div class="joystick-cross-h"></div>
+            <div class="joystick-cross-v"></div>
+            <div id="joystick-stick" class="joystick-stick"></div>
+          </div>
+        </div>
+
+        <!-- Bottom-Center Proximity Alert -->
+        <div id="proximity-warning" class="proximity-warning hidden">
+          WARNING:<br/>HUNTER NEAR!
+        </div>
+
+        <!-- Bottom-Center Dual-Bar HUD (Runners & Hunter) -->
+        <div id="dual-bar-wrap" class="dual-bar-wrap">
+          <div class="bar-track">
+            <div id="bar-top-fill" class="bar-fill"></div>
+          </div>
+          <div class="bar-track">
+            <div id="bar-bot-fill" class="bar-fill"></div>
+          </div>
+        </div>
+
+        <!-- Bottom-Right Shot Button -->
+        <button id="btn-shot" class="dash-btn shot-btn">
+          SHOT
+        </button>
+
+        <!-- Bottom-Right Dash Button -->
+        <button id="btn-dash" class="dash-btn" disabled>
+          DASH<br/>[-10]
+        </button>
+
+        <!-- Bottom-Right Hunter View Button -->
+        <button id="btn-view" class="dash-btn view-btn hidden" disabled>
+          VIEW<br/>[0%]
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: GAME OVER & SCOREBOARD -->
+    <section id="screen-results" class="screen">
+      <div class="outer-frame results-frame">
+        <h2 id="results-banner" class="results-banner">HUNTER WINS!</h2>
+        <div id="results-reason" class="results-reason"></div>
+
+        <div class="results-box double-box">
+          <div class="results-summary">
+            <div>TIME SURVIVED: <span id="res-time">00:00</span></div>
+            <div>PELLETS LEFT: <span id="res-pellets-left">0</span> / 65</div>
+          </div>
+
+          <div id="results-table" class="results-table">
+            <div class="res-header">
+              <span>PLAYER</span>
+              <span>PELLETS</span>
+              <span>HEALTH</span>
+              <span>HITS</span>
+              <span>STATUS</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="results-actions">
+          <button id="btn-return-lobby" class="px-btn px-btn-primary">RETURN TO LOBBY</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLURRED MODAL BACKDROP -->
+    <div id="modal-backdrop" class="modal-backdrop hidden"></div>
+
+    <!-- LEAVE CONFIRMATION MODAL -->
+    <div id="modal-leave" class="overlay-modal hidden" role="dialog" aria-modal="true">
+      <div class="leave-box double-box">
+        <h3 class="leave-title">LEAVE THE GROUP?</h3>
+        <div class="leave-actions">
+          <button id="btn-leave-yes" class="px-btn btn-leave-yes">YES</button>
+          <button id="btn-leave-no" class="px-btn btn-leave-no">NO</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- OPTIONS MODAL -->
+    <div id="modal-options" class="overlay-modal hidden" role="dialog" aria-modal="true">
+      <div class="options-box double-box">
+        <h2 class="options-title">OPTIONS</h2>
+
+        <div class="options-section">
+          <div class="options-label">SOUND VOLUME</div>
+          <div id="vol-bar" class="vol-bar" role="slider" aria-label="Sound Volume" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+
+        <div class="options-section">
+          <div class="options-label">ACTION KEYBINDS</div>
+          <div class="keybind-list">
+            <div class="keybind-row">
+              <span>VIEW</span>
+              <button class="keybind-btn" data-action="view">[ V ]</button>
+            </div>
+            <div class="keybind-row">
+              <span>SHOT</span>
+              <button class="keybind-btn" data-action="shot">[ F ]</button>
+            </div>
+            <div class="keybind-row">
+              <span>DASH</span>
+              <button class="keybind-btn" data-action="dash">[ SPACE ]</button>
+            </div>
+          </div>
+        </div>
+
+        <button id="btn-options-done" class="px-btn px-btn-primary">DONE</button>
+      </div>
+    </div>
+
+    <!-- ARCADE ALERT MODAL (ROOM FULL) -->
+    <div id="alert-modal" class="overlay-modal hidden" role="dialog" aria-modal="true">
+      <div class="alert-box double-box">
+        <h2 id="alert-modal-title" class="alert-title">ROOM FULL</h2>
+        <p id="alert-modal-msg" class="alert-msg">ALL 5 PLAYER SLOTS ARE ALREADY FILLED. TRY ANOTHER CODE OR CREATE A NEW GAME.</p>
+        <button id="alert-modal-ok" class="px-btn px-btn-primary">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/sound.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
